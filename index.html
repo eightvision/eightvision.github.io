@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pranav Badgujar | Software Engineer</title>
+  <meta name="description" content="Pranav Badgujar — software engineer. Projects, tools, and notes.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/fv/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/fv/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/fv/favicon-16x16.png">
+  <link rel="icon" type="image/svg+xml" href="assets/fv/favicon.svg">
+  <link rel="manifest" href="assets/fv/site.webmanifest">
+  <link rel="preload" href="assets/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/local.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha256-qx5w1Z7EBGW65+cDDaLzzPKBM/1QLmK9WY7vut/XpzI=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Set the theme before first paint so there is no flash.
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var dark = saved ? saved === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light and dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"></path>
+      </svg>
+    </button>
+
+    <aside class="sidebar">
+      <a class="avatar" href="./" aria-label="Pranav Badgujar — home">
+        <span class="avatar-initials" aria-hidden="true">PB</span>
+      </a>
+      <h1 id="site-name">Pranav Badgujar</h1>
+      <p class="tagline" id="site-tagline">enthusiastic</p>
+      <nav class="links" id="site-links" aria-label="Elsewhere"></nav>
+      <div class="orgs" id="site-orgs" hidden>
+        <h2>Organizations</h2>
+        <ul id="site-org-list"></ul>
+      </div>
+    </aside>
+
+    <main id="main">
+      <div class="banner" role="region" aria-label="Map of Vile Parle, Mumbai">
+        <div class="map-canvas" id="map"></div>
+        <div class="map-clouds" aria-hidden="true"></div>
+        <div class="map-plane" aria-hidden="true"><img src="assets/plane.png" alt=""></div>
+        <div class="map-fade" aria-hidden="true"></div>
+        <div class="map-time" id="map-time"></div>
+        <div class="map-credit">
+          <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>
+          <a href="https://openmaptiles.org" target="_blank" rel="noreferrer">© OpenMapTiles</a>
+          Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+        </div>
+      </div>
+
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">A little about myself</h2>
+        <div class="about" id="about-body"></div>
+      </section>
+
+      <section aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <ul class="stack" id="stack-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <section class="showcase-section" aria-labelledby="showcase-title">
+    <div class="container">
+      <h2 id="showcase-title">Showcasing my projects</h2>
+      <div class="bongo-stage" id="bongo-stage">
+        <div class="bongo-topbar">
+          <span class="bongo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="bongo-label">bongo cat</span>
+          <span class="bongo-hint">type anywhere · click the cat</span>
+        </div>
+
+        <div class="bongo-scene">
+          <p class="bongo-copy" id="bongo-copy"></p>
+
+          <div class="bongo-cat-wrap" id="bongo-cat-wrap">
+            <div class="bongo-cat" id="bongo-cat" role="button" tabindex="0" aria-label="Bongo cat — click for a message">
+              <img class="bongo-sprite" src="assets/bongo/base.png" alt="" draggable="false">
+              <img class="bongo-sprite" id="bongo-left" src="assets/bongo/left-up.png" alt="" draggable="false">
+              <img class="bongo-sprite" id="bongo-right" src="assets/bongo/right-up.png" alt="" draggable="false">
+            </div>
+            <span class="bongo-tooltip" id="bongo-tooltip" role="status" aria-live="polite"></span>
+          </div>
+
+          <label class="bongo-field" for="bongo-input">
+            <span class="bongo-prompt" aria-hidden="true">&gt;</span>
+            <input class="bongo-input" id="bongo-input" type="text" placeholder="Start typing here..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type to make the bongo cat play">
+          </label>
+
+          <div class="bongo-meta">
+            <span><kbd>tab</kbd> reset</span>
+            <span id="bongo-count">0 / 0</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="projects-title">Checkout some of my work</h2>
+      <div class="projects-wrap">
+        <ul class="projects" id="projects" aria-labelledby="projects-title"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> <span id="footer-name">Pranav Badgujar</span> · <a id="footer-github" href="https://github.com/PranavBadgujar">GitHub</a></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">This page needs JavaScript to render its content.</p></noscript>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js" integrity="sha256-RamwepGJzlYFTGIKlHzPQeKR5YyV6bYVM7dAqqZe5cs=" crossorigin=""></script>
+  <script src="map.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
