@@ -238,8 +238,9 @@
      Bongo cat showcase
      ---------------------------------------------------------- */
   const bongoStage = $("bongo-stage");
-
   if (bongoStage) {
+    const timerEl = $("bongo-timer");
+    const wpmEl = $("bongo-wpm");
     const showcase = SITE.showcase || {};
     const target =
       showcase.target || "The quick brown fox jumps over the lazy dog.";
@@ -296,6 +297,29 @@
       let pawDownAt = 0;
       let wasComplete = false;
 
+      let startedAt = 0;
+let statsTimer = 0;
+
+function updateStats(correct, now) {
+  if (!startedAt) {
+    if (timerEl) timerEl.textContent = "0.0s";
+    if (wpmEl) wpmEl.textContent = "0 wpm";
+    return { seconds: "0.0", wpm: 0 };
+  }
+
+  const elapsedMs = Math.max(0, (now || Date.now()) - startedAt);
+  const seconds = (elapsedMs / 1000).toFixed(1);
+  // Standard 5-char word WPM; wait 250ms so the first keystroke doesn't spike.
+  const wpm =
+    elapsedMs >= 250 && correct > 0
+      ? Math.round((correct / 5) / (elapsedMs / 60000))
+      : 0;
+
+  if (timerEl) timerEl.textContent = seconds + "s";
+  if (wpmEl) wpmEl.textContent = wpm + " wpm";
+  return { seconds: seconds, wpm: wpm };
+}
+
       function showMessage(text) {
         if (text) {
           tooltip.textContent = text;
@@ -317,42 +341,66 @@
         }, 2200);
       }
 
-      function renderTyping() {
-        const value = input.value;
-        let correct = 0;
+function renderTyping() {
+  const value = input.value;
+  let correct = 0;
 
-        for (let i = 0; i < charSpans.length; i++) {
-          const span = charSpans[i];
-          span.className = "bongo-char";
+  for (let i = 0; i < charSpans.length; i++) {
+    const span = charSpans[i];
+    span.className = "bongo-char";
 
-          if (i >= value.length) {
-            span.classList.add("is-pending");
-          } else if (value[i] === target[i]) {
-            span.classList.add("is-correct");
-            correct++;
-          } else {
-            span.classList.add("is-wrong");
-          }
-        }
+    if (i >= value.length) {
+      span.classList.add("is-pending");
+    } else if (value[i] === target[i]) {
+      span.classList.add("is-correct");
+      correct++;
+    } else {
+      span.classList.add("is-wrong");
+    }
+  }
 
-        count.textContent = value.length + " / " + target.length;
+  count.textContent = value.length + " / " + target.length;
 
-        const complete =
-          value.length === target.length && correct === target.length;
-        bongoStage.classList.toggle("is-complete", complete);
+  const complete =
+    value.length === target.length && correct === target.length;
+  bongoStage.classList.toggle("is-complete", complete);
 
-        if (complete && !wasComplete) {
-          showMessage("Nice! " + correct + " / " + target.length);
-        }
-        wasComplete = complete;
+  if (!value.length) {
+    clearInterval(statsTimer);
+    statsTimer = 0;
+    startedAt = 0;
+    updateStats(0);
+  } else if (!startedAt && !complete) {
+    startedAt = Date.now();
+    statsTimer = window.setInterval(function () {
+      let currentCorrect = 0;
+      for (let i = 0; i < input.value.length; i++) {
+        if (input.value[i] === target[i]) currentCorrect++;
       }
+      updateStats(currentCorrect);
+    }, 100);
+    updateStats(correct);
+  } else if (complete && !wasComplete) {
+    clearInterval(statsTimer);
+    statsTimer = 0;
+    const final = updateStats(correct, Date.now());
+    showMessage("Nice! " + final.wpm + " wpm in " + final.seconds + "s");
+  } else if (!complete) {
+    updateStats(correct);
+  }
 
-      function resetTyping() {
-        input.value = "";
-        wasComplete = false;
-        renderTyping();
-        input.focus();
-      }
+  wasComplete = complete;
+}
+
+function resetTyping() {
+  clearInterval(statsTimer);
+  statsTimer = 0;
+  startedAt = 0;
+  input.value = "";
+  wasComplete = false;
+  renderTyping();
+  input.focus();
+}
 
       const LEFT_KEYS = new Set([
         "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
